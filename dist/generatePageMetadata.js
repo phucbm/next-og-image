@@ -1,0 +1,71 @@
+// src/generatePageMetadata.ts
+import "server-only";
+
+// src/renderOgImage.ts
+import "server-only";
+import { ImageResponse } from "next/og";
+var OG_IMAGE_API_ROUTE = "og-image";
+function buildOgImageQuery(input) {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries(input)) {
+    if (v != null && v !== "") p.set(k, String(v));
+  }
+  return p.toString();
+}
+function buildOgImageUrlFromPageInput(page) {
+  const socialImage = page.socialImage;
+  const input = {
+    siteName: socialImage?.siteName || page.siteName,
+    title: socialImage?.title || page.title,
+    description: socialImage?.description || page.description
+  };
+  const apiRoute = socialImage?.apiRoute || OG_IMAGE_API_ROUTE;
+  return `/api/${apiRoute}?${buildOgImageQuery(input)}`;
+}
+
+// src/generatePageMetadata.ts
+function generatePageMetadata(data) {
+  return async function generateMetadata(ctx) {
+    const raw = typeof data === "function" ? await data(ctx) : data;
+    if (!raw.imageUrl) {
+      raw.imageUrl = buildOgImageUrlFromPageInput(raw);
+    }
+    return completedMetadata(raw);
+  };
+}
+function completedMetadata(input) {
+  const canonical = input.canonicalPath ? toPageUri(input.canonicalPath) : void 0;
+  return {
+    title: input.title,
+    description: input.description,
+    alternates: canonical ? { canonical } : void 0,
+    // These are real <meta property="og:*"> tags for link previews,
+    // and should reflect the page’s SEO content — NOT the social-image text overrides.
+    openGraph: {
+      title: input.title,
+      description: input.ogDescription || input.description,
+      url: canonical,
+      siteName: input.siteName,
+      type: input.ogType || "website",
+      locale: input.locale || "en_US",
+      images: input.imageUrl
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: input.title,
+      description: input.description,
+      images: input.imageUrl
+    }
+  };
+}
+function toPageUri(input) {
+  let s = (input ?? "").trim();
+  if (!s) return "/";
+  if (!s.startsWith("/")) s = `/${s}`;
+  if (!s.endsWith("/")) s = `${s}/`;
+  return s.replace(/\/{2,}/g, "/");
+}
+export {
+  generatePageMetadata
+};
+//# sourceMappingURL=generatePageMetadata.js.map

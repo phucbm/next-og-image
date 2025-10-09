@@ -1,0 +1,82 @@
+{
+  "name": "@phucbm/next-og-image",
+  "version": "1.0.0",
+  "description": "Tiny helpers to generate OG images and Metadata in Next.js (Edge-ready).",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "*": [
+        "dist/index.d.ts"
+      ],
+      "generatePageMetadata": [
+        "dist/generatePageMetadata.d.ts"
+      ],
+      "renderOgImage": [
+        "dist/renderOgImage.d.ts"
+      ],
+      "DefaultOgImage": [
+        "dist/DefaultOgImage.d.ts"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./generatePageMetadata": {
+      "types": "./dist/generatePageMetadata.d.ts",
+      "import": "./dist/generatePageMetadata.js",
+      "require": "./dist/generatePageMetadata.cjs"
+    },
+    "./renderOgImage": {
+      "types": "./dist/renderOgImage.d.ts",
+      "import": "./dist/renderOgImage.js",
+      "require": "./dist/renderOgImage.cjs"
+    },
+    "./DefaultOgImage": {
+      "types": "./dist/DefaultOgImage.d.ts",
+      "import": "./dist/DefaultOgImage.js",
+      "require": "./dist/DefaultOgImage.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "clean": "rimraf dist",
+    "prepublishOnly": "pnpm run clean && pnpm run build"
+  },
+  "peerDependencies": {
+    "next": ">=13.4.0",
+    "react": ">=18.2.0",
+    "react-dom": ">=18.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.5.0",
+    "@types/react": "^18.3.5",
+    "rimraf": "^5.0.5",
+    "tsup": "^8.0.1",
+    "typescript": "^5.6.3"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/phucbm/next-og-image"
+  },
+  "keywords": [
+    "nextjs",
+    "og-image",
+    "open-graph",
+    "social",
+    "seo",
+    "image response",
+    "next/og"
+  ]
+}
