@@ -90,7 +90,7 @@ function buildOgImageUrlFromPageInput(page) {
   const input = {
     siteName: socialImage?.siteName || page.siteName,
     title: socialImage?.title || page.title,
-    description: socialImage?.description || page.description
+    description: socialImage?.description === null ? null : socialImage?.description ?? page.description
   };
   const apiRoute = socialImage?.apiRoute || OG_IMAGE_API_ROUTE;
   return `/api/${apiRoute}?${buildOgImageQuery(input)}`;

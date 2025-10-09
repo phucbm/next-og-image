@@ -14,10 +14,10 @@ const OG_IMAGE_API_ROUTE = "og-image";
 export type OgImageInput = {
     siteName: string;
     title: string;
-    description?: string;
+    description?: string | null;
     apiRoute?: string;
 };
-type OgImageRenderFn = (props: OgImageInput) => ReactElement;
+export type OgImageRenderFn = (props: OgImageInput) => ReactElement;
 
 /* -------------------------------------------------------------------------- */
 /*                               Helper Methods                               */
@@ -52,7 +52,7 @@ export function buildOgImageUrlFromPageInput(page: PageSeoInput) {
     const input: OgImageInput = {
         siteName: socialImage?.siteName || page.siteName,
         title: socialImage?.title || page.title,
-        description: socialImage?.description || page.description
+        description: socialImage?.description === null ? null : socialImage?.description ?? page.description,
     };
 
     const apiRoute = socialImage?.apiRoute || OG_IMAGE_API_ROUTE;

@@ -6,7 +6,7 @@ import { ReactElement } from 'react';
 type OgImageInput = {
     siteName: string;
     title: string;
-    description?: string;
+    description?: string | null;
     apiRoute?: string;
 };
 type OgImageRenderFn = (props: OgImageInput) => ReactElement;
@@ -49,4 +49,4 @@ declare function generatePageMetadata(data: GenerateInput): (ctx: {
     searchParams?: any;
 }) => Promise<Metadata>;
 
-export { type OgImageInput as O, type PageSeoInput as P, buildOgImageUrlFromPageInput as b, generatePageMetadata as g, renderOgImage as r };
+export { type OgImageInput as O, type PageSeoInput as P, type OgImageRenderFn as a, buildOgImageUrlFromPageInput as b, generatePageMetadata as g, renderOgImage as r };

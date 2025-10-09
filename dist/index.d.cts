@@ -1,4 +1,4 @@
-export { O as OgImageInput, P as PageSeoInput, g as generatePageMetadata, r as renderOgImage } from './generatePageMetadata-WF6ZNs32.cjs';
+export { O as OgImageInput, a as OgImageRenderFn, P as PageSeoInput, g as generatePageMetadata, r as renderOgImage } from './generatePageMetadata-D-m5JHtD.cjs';
 export { DefaultOgImage } from './DefaultOgImage.cjs';
 import 'next';
 import 'next/og';
