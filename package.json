@@ -78,5 +78,10 @@
     "seo",
     "image response",
     "next/og"
-  ]
+  ],
+  "author": {
+    "name": "phucbm",
+    "url": "https://github.com/phucbm"
+  },
+  "homepage": "https://github.com/phucbm/next-og-image"
 }
