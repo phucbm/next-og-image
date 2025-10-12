@@ -10,6 +10,7 @@ import {buildOgImageUrlFromPageInput, OgImageInput} from "./renderOgImage";
  */
 export interface PageSeoInput extends Metadata {
     /** Site-wide brand or app name */
+    baseUrl: string; // Base URL of the site to create absolute canonical URLs
     siteName: string;
 
     /** Page title (also used as og:title / twitter:title) */
@@ -41,7 +42,10 @@ type GenerateInput =
 /* --------------------------- main generate fn ---------------------------- */
 
 export function generatePageMetadata(data: GenerateInput) {
-    return async function generateMetadata(ctx: { params?: any; searchParams?: any }): Promise<Metadata> {
+    return async function generateMetadata(ctx: {
+        params?: any;
+        searchParams?: any;
+    }): Promise<Metadata> {
         // resolve user input (object or async function)
         const raw = typeof data === "function" ? await data(ctx) : data;
 
@@ -54,16 +58,15 @@ export function generatePageMetadata(data: GenerateInput) {
     };
 }
 
-
 function completedMetadata(input: PageSeoInput): Metadata {
-    const canonical = input.canonicalPath ? toPageUri(input.canonicalPath) : undefined;
+    const canonical = input.canonicalPath
+        ? toAbsoluteUrl(input.baseUrl, input.canonicalPath)
+        : undefined;
 
     return {
         title: input.title,
         description: input.description,
         alternates: canonical ? {canonical} : undefined,
-        // These are real <meta property="og:*"> tags for link previews,
-        // and should reflect the page’s SEO content — NOT the social-image text overrides.
         openGraph: {
             title: input.title,
             description: input.ogDescription || input.description,
@@ -71,15 +74,23 @@ function completedMetadata(input: PageSeoInput): Metadata {
             siteName: input.siteName,
             type: input.ogType || "website",
             locale: input.locale || "en_US",
-            images: input.imageUrl
+            images: input.imageUrl,
         },
         twitter: {
             card: "summary_large_image",
             title: input.title,
             description: input.description,
-            images: input.imageUrl
+            images: input.imageUrl,
         },
     };
+}
+
+/* ----------------------------- Helpers ----------------------------- */
+
+function toAbsoluteUrl(baseUrl: string, path: string): string {
+    const cleanBase = baseUrl.replace(/\/+$/, ""); // remove trailing slash
+    const cleanPath = toPageUri(path);
+    return `${cleanBase}${cleanPath}`;
 }
 
 function toPageUri(input: string | null | undefined) {
