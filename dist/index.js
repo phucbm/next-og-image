@@ -95,13 +95,11 @@ function generatePageMetadata(data) {
   };
 }
 function completedMetadata(input) {
-  const canonical = input.canonicalPath ? toPageUri(input.canonicalPath) : void 0;
+  const canonical = input.canonicalPath ? toAbsoluteUrl(input.baseUrl, input.canonicalPath) : void 0;
   return {
     title: input.title,
     description: input.description,
     alternates: canonical ? { canonical } : void 0,
-    // These are real <meta property="og:*"> tags for link previews,
-    // and should reflect the page’s SEO content — NOT the social-image text overrides.
     openGraph: {
       title: input.title,
       description: input.ogDescription || input.description,
@@ -118,6 +116,11 @@ function completedMetadata(input) {
       images: input.imageUrl
     }
   };
+}
+function toAbsoluteUrl(baseUrl, path) {
+  const cleanBase = baseUrl.replace(/\/+$/, "");
+  const cleanPath = toPageUri(path);
+  return `${cleanBase}${cleanPath}`;
 }
 function toPageUri(input) {
   let s = (input ?? "").trim();

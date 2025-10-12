@@ -23,6 +23,7 @@ declare function renderOgImage(input: OgImageInput, render?: OgImageRenderFn, op
  */
 interface PageSeoInput extends Metadata {
     /** Site-wide brand or app name */
+    baseUrl: string;
     siteName: string;
     /** Page title (also used as og:title / twitter:title) */
     title: string;

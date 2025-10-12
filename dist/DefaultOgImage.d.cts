@@ -1,4 +1,4 @@
-import { O as OgImageInput } from './generatePageMetadata-D-m5JHtD.cjs';
+import { O as OgImageInput } from './generatePageMetadata-BParqnUe.cjs';
 import * as react_jsx_runtime from 'react/jsx-runtime';
 import 'next';
 import 'next/og';
