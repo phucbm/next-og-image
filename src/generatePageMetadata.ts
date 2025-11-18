@@ -49,7 +49,8 @@ export function generatePageMetadata(data: GenerateInput) {
         // resolve user input (object or async function)
         const raw = typeof data === "function" ? await data(ctx) : data;
 
-        if (!raw.imageUrl) {
+        // Priority: socialImage (dynamic) > imageUrl (static) > nothing
+        if (raw.socialImage) {
             raw.imageUrl = buildOgImageUrlFromPageInput(raw);
         }
 
@@ -74,13 +75,13 @@ function completedMetadata(input: PageSeoInput): Metadata {
             siteName: input.siteName,
             type: input.ogType || "website",
             locale: input.locale || "en_US",
-            images: input.imageUrl,
+            ...(input.imageUrl && {images: input.imageUrl}),
         },
         twitter: {
             card: "summary_large_image",
             title: input.title,
             description: input.description,
-            images: input.imageUrl,
+            ...(input.imageUrl && {images: input.imageUrl}),
         },
     };
 }
