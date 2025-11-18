@@ -24,9 +24,30 @@ pnpm add @phucbm/next-og-image
 
 ## Quick start
 
-### 1) Default OG image (no custom component)
+### 1) Default with static OG image
 
-**app/api/og-image/route.ts**
+**app/layout.tsx**
+
+```ts
+import { generatePageMetadata } from "@phucbm/next-og-image";
+
+export const generateMetadata = generatePageMetadata({
+  baseUrl: process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000",
+  siteName: "Example Site",
+  title: "Example Site - Design. Code. Repeat.",
+  description: "A simple demo page for Open Graph metadata.",
+  canonicalPath: "/",
+  imageUrl: "/og-image.jpg", // from /public/og-image.jpg — used for all routes by default
+});
+```
+
+All routes inherit this static OG image. No `/api/og-image` route is required.
+
+---
+
+### 2) Override with dynamic OG image on specific routes
+
+**app/api/og-image/route.ts** (only needed if using `socialImage`)
 
 ```ts
 import { renderOgImage } from "@phucbm/next-og-image";
@@ -38,29 +59,34 @@ export async function GET(request: Request) {
 }
 ```
 
-**app/(default)/page.tsx**
+**app/blog/[slug]/page.tsx**
 
 ```ts
 import { generatePageMetadata } from "@phucbm/next-og-image";
 
 export const generateMetadata = generatePageMetadata({
+  baseUrl: process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000",
   siteName: "Example Site",
-  title: "Example Site - Design. Code. Repeat.",
-  description: "A simple demo page for Open Graph metadata.",
-  canonicalPath: "/",
+  title: "Blog Post Title",
+  description: "Blog post description",
+  canonicalPath: "/blog/my-post",
+  socialImage: {
+    title: "Custom OG Title", // optional; overrides page title
+    description: "Custom OG description", // optional; overrides page description
+  },
 });
 ```
 
-Open: `/api/og-image?siteName=Example&title=Hello&description=World`
+The `socialImage` object triggers dynamic OG image generation via `/api/og-image`.
 
 ---
 
-## Custom OG image component
+### 3) Custom OG image component
 
-**app/api/og-image/route.ts**
+**app/api/og-image/route.tsx**
 
-```ts
-import { renderOgImage } from "@phucbm/next-og-image";
+```tsx
+import { type OgImageRenderFn, renderOgImage } from "@phucbm/next-og-image";
 import { OgImage } from "@/components/OgImage";
 
 export const runtime = "edge";
@@ -74,19 +100,13 @@ export async function GET(request: Request) {
 
 ---
 
-## Use a static image instead of generated one
+## OG Image Priority
 
-```ts
-import { generatePageMetadata } from "@phucbm/next-og-image";
+When generating metadata, images are resolved in this order:
 
-export const generateMetadata = generatePageMetadata({
-  siteName: "Example Site",
-  title: "Example Site - Design. Code. Repeat.",
-  description: "A simple demo page for Open Graph metadata.",
-  canonicalPath: "/",
-  imageUrl: "/images/hero-image-01.jpg", // from /public/images/hero-image-01.jpg
-});
-```
+1. **Dynamic OG** — If `socialImage` is provided, generate `/api/og-image?...` URL
+2. **Static OG** — If `imageUrl` is provided, use static image URL
+3. **No OG** — If neither is provided, no OG image is included
 
 ---
 
@@ -163,8 +183,11 @@ Returns a `new ImageResponse(...)`.
 
 ### `generatePageMetadata(input)`
 
-* Builds a Next.js `Metadata` object and wires the page’s OG/Twitter tags.
-* If `imageUrl` is not provided, it generates a URL to your `/api/og-image` with the page’s values.
+* Builds a Next.js `Metadata` object and wires the page's OG/Twitter tags.
+* **OG image priority:**
+  1. If `socialImage` is provided → generates URL to `/api/og-image`
+  2. Else if `imageUrl` is provided → uses static image URL
+  3. Else → no OG image
 * Accepts all your SEO fields plus any native `Metadata` keys.
 
 **Null-override behavior (for social image):**
