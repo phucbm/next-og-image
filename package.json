@@ -1,6 +1,6 @@
 {
   "name": "@phucbm/next-og-image",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "description": "Tiny helpers to generate OG images and Metadata in Next.js (Edge-ready).",
   "type": "module",
   "main": "./dist/index.cjs",

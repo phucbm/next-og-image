@@ -27,7 +27,7 @@ function buildOgImageUrlFromPageInput(page) {
 function generatePageMetadata(data) {
   return async function generateMetadata(ctx) {
     const raw = typeof data === "function" ? await data(ctx) : data;
-    if (!raw.imageUrl) {
+    if (raw.socialImage) {
       raw.imageUrl = buildOgImageUrlFromPageInput(raw);
     }
     return completedMetadata(raw);
@@ -46,13 +46,13 @@ function completedMetadata(input) {
       siteName: input.siteName,
       type: input.ogType || "website",
       locale: input.locale || "en_US",
-      images: input.imageUrl
+      ...input.imageUrl && { images: input.imageUrl }
     },
     twitter: {
       card: "summary_large_image",
       title: input.title,
       description: input.description,
-      images: input.imageUrl
+      ...input.imageUrl && { images: input.imageUrl }
     }
   };
 }
